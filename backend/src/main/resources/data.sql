@@ -75,3 +75,32 @@ CROSS JOIN (
 )
 WHERE agente.username = 'agente1'
 ON CONFLICT (codigo_llamada) DO NOTHING;
+
+-- Decisiones de backoffice correspondientes a las ventas seed ya procesadas.
+INSERT INTO venta_auditoria (
+    venta_id,
+    estado_anterior,
+    estado_nuevo,
+    usuario_id,
+    motivo,
+    fecha
+)
+SELECT
+    venta.id,
+    'PENDIENTE',
+    venta.estado,
+    operador.id,
+    venta.motivo_rechazo,
+    venta.fecha_validacion
+FROM ventas venta
+CROSS JOIN usuarios operador
+WHERE operador.username = 'back1'
+  AND venta.codigo_llamada LIKE 'CALL-SEED-%'
+  AND venta.estado IN ('APROBADA', 'RECHAZADA')
+  AND venta.fecha_validacion IS NOT NULL
+  AND NOT EXISTS (
+      SELECT 1
+      FROM venta_auditoria auditoria
+      WHERE auditoria.venta_id = venta.id
+        AND auditoria.estado_nuevo = venta.estado
+  );
