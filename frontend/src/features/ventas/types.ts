@@ -1,5 +1,16 @@
 import type { EstadoVenta } from '../../api/types'
 
+export type PlanVenta =
+  | 'SIN_PLAN'
+  | 'INTERNET_50_MBPS'
+  | 'INTERNET_100_MBPS'
+  | 'INTERNET_150_MBPS'
+  | 'INTERNET_200_MBPS'
+  | 'INTERNET_300_MBPS'
+  | 'INTERNET_400_MBPS'
+  | 'INTERNET_500_MBPS'
+  | 'INTERNET_600_MBPS'
+
 export interface Venta {
   id: number
   agenteId: number
@@ -26,10 +37,8 @@ export interface CrearVentaPayload {
   nombreCliente: string
   telefonoCliente: string
   direccionCliente: string
-  planActual: string
-  planNuevo: string
-  codigoLlamada: string
-  producto: string
+  planActual: PlanVenta
+  planNuevo: Exclude<PlanVenta, 'SIN_PLAN'>
   monto: number
 }
 
