@@ -9,7 +9,7 @@ import { AppLayout } from '../layouts/AppLayout'
 import { AccessDeniedPage } from '../shared/pages/AccessDeniedPage'
 import { NotFoundPage } from '../shared/pages/NotFoundPage'
 
-const AdminPage = lazy(() => import('../features/admin/AdminPage').then((module) => ({ default: module.AdminPage })))
+const AuditoriaPage = lazy(() => import('../features/auditoria/pages/AuditoriaPage').then((module) => ({ default: module.AuditoriaPage })))
 const MisVentasPage = lazy(() => import('../features/ventas/pages/MisVentasPage').then((module) => ({ default: module.MisVentasPage })))
 const NuevaVentaPage = lazy(() => import('../features/ventas/pages/NuevaVentaPage').then((module) => ({ default: module.NuevaVentaPage })))
 const PendientesPage = lazy(() => import('../features/ventas/pages/PendientesPage').then((module) => ({ default: module.PendientesPage })))
@@ -27,7 +27,8 @@ export function AppRouter() {
     <Route element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
       <Route path="/" element={<HomeRedirect />} />
       <Route path="/acceso-denegado" element={<AccessDeniedPage />} />
-      <Route path="/admin" element={<ProtectedRoute roles={['ADMIN']}><AdminPage /></ProtectedRoute>} />
+      <Route path="/admin" element={<ProtectedRoute roles={['ADMIN']}><Navigate to="/admin/auditoria" replace /></ProtectedRoute>} />
+      <Route path="/admin/auditoria" element={<ProtectedRoute roles={['ADMIN']}><AuditoriaPage /></ProtectedRoute>} />
       <Route path="/agente/mis-ventas" element={<ProtectedRoute roles={['AGENTE']}><MisVentasPage /></ProtectedRoute>} />
       <Route path="/agente/nueva-venta" element={<ProtectedRoute roles={['AGENTE']}><NuevaVentaPage /></ProtectedRoute>} />
       <Route path="/backoffice/pendientes" element={<ProtectedRoute roles={['BACKOFFICE']}><PendientesPage /></ProtectedRoute>} />

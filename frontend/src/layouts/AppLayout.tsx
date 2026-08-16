@@ -5,6 +5,7 @@ import MenuIcon from '@mui/icons-material/Menu'
 import PendingActionsOutlinedIcon from '@mui/icons-material/PendingActionsOutlined'
 import PointOfSaleOutlinedIcon from '@mui/icons-material/PointOfSaleOutlined'
 import ReceiptLongOutlinedIcon from '@mui/icons-material/ReceiptLongOutlined'
+import FactCheckOutlinedIcon from '@mui/icons-material/FactCheckOutlined'
 import { AppBar, Avatar, Box, Divider, Drawer, IconButton, List, ListItemButton, ListItemIcon, ListItemText, Stack, Toolbar, Tooltip, Typography, useMediaQuery, useTheme } from '@mui/material'
 import { useState } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
@@ -25,7 +26,9 @@ const menuByRole: Record<Rol, Array<{ label: string; path: string; icon: React.R
     { label: 'Ventas del equipo', path: '/supervisor/equipo', icon: <GroupOutlinedIcon /> },
     { label: 'Resumen', path: '/supervisor/resumen', icon: <AssessmentOutlinedIcon /> },
   ],
-  ADMIN: [],
+  ADMIN: [
+    { label: 'Auditoría de ventas', path: '/admin/auditoria', icon: <FactCheckOutlinedIcon /> },
+  ],
 }
 
 export function AppLayout() {
