@@ -7,7 +7,7 @@ import org.mapstruct.Mapping;
 
 @Mapper(componentModel = "spring")
 public interface VentaMapper {
-  @Mapping(source = "agente.id", target = "id")
+  @Mapping(source = "agente.id", target = "agenteId")
   @Mapping(source = "agente.username", target = "agenteUsername")
   VentaResponse toResponse(Venta venta);
 }

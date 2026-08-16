@@ -6,6 +6,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.validation.BindException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -46,6 +48,66 @@ public class GlobalExceptionHandler {
             request.getRequestURI(),
             "Bad Request",
             message
+    );
+
+    return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+  }
+
+  @ExceptionHandler(CodigoLlamadaDuplicadoException.class)
+  public ResponseEntity<ErrorResponse> handleCodigoLlamadaDuplicado(
+          CodigoLlamadaDuplicadoException exception,
+          HttpServletRequest request
+  ) {
+    ErrorResponse error = new ErrorResponse(
+            LocalDateTime.now(),
+            request.getRequestURI(),
+            "Conflict",
+            exception.getMessage()
+    );
+
+    return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
+  }
+
+  @ExceptionHandler(VentaNoEncontradaException.class)
+  public ResponseEntity<ErrorResponse> handleVentaNoEncontrada(
+          VentaNoEncontradaException exception,
+          HttpServletRequest request
+  ) {
+    ErrorResponse error = new ErrorResponse(
+            LocalDateTime.now(),
+            request.getRequestURI(),
+            "Not Found",
+            exception.getMessage()
+    );
+
+    return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
+  }
+
+  @ExceptionHandler(EstadoVentaInvalidoException.class)
+  public ResponseEntity<ErrorResponse> handleEstadoVentaInvalido(
+          EstadoVentaInvalidoException exception,
+          HttpServletRequest request
+  ) {
+    ErrorResponse error = new ErrorResponse(
+            LocalDateTime.now(),
+            request.getRequestURI(),
+            "Conflict",
+            exception.getMessage()
+    );
+
+    return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
+  }
+
+  @ExceptionHandler({BindException.class, MethodArgumentTypeMismatchException.class})
+  public ResponseEntity<ErrorResponse> handleInvalidParameters(
+          Exception exception,
+          HttpServletRequest request
+  ) {
+    ErrorResponse error = new ErrorResponse(
+            LocalDateTime.now(),
+            request.getRequestURI(),
+            "Bad Request",
+            "Uno o más parámetros tienen un formato inválido"
     );
 
     return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);

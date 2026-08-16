@@ -13,6 +13,14 @@ public final class VentaSpecifications {
     return (root, query, criteriaBuilder) ->
             criteriaBuilder.equal(root.get("agente").get("id"),agenteId);
   }
+
+  public static Specification<Venta> perteneceAlEquipo(Long supervisorId) {
+    return (root, query, criteriaBuilder) ->
+            criteriaBuilder.equal(
+                    root.get("agente").get("supervisor").get("id"),
+                    supervisorId
+            );
+  }
   public static Specification<Venta> tieneEstado(EstadoVenta estado){
     return (root, query, criteriaBuilder) ->
             criteriaBuilder.equal(root.get("estado"),estado);

@@ -39,7 +39,7 @@ public record CrearVentaRequest(
         @Size(max = 50)
         String codigoLlamada,
 
-        @NotNull
+        @NotBlank
         @Size(max = 30)
         String producto,
 
