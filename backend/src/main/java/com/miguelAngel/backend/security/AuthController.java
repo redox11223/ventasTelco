@@ -2,6 +2,7 @@ package com.miguelAngel.backend.security;
 
 import com.miguelAngel.backend.security.dto.LoginRequest;
 import com.miguelAngel.backend.security.dto.LoginResponse;
+import com.miguelAngel.backend.security.jwt.JwtService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;

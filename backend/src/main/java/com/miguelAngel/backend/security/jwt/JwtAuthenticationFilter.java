@@ -1,5 +1,6 @@
-package com.miguelAngel.backend.security;
+package com.miguelAngel.backend.security.jwt;
 
+import com.miguelAngel.backend.security.UsuarioDetailsService;
 import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;

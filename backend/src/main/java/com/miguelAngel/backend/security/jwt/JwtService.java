@@ -1,5 +1,6 @@
-package com.miguelAngel.backend.security;
+package com.miguelAngel.backend.security.jwt;
 
+import com.miguelAngel.backend.security.UsuarioPrincipal;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;

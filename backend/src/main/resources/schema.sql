@@ -17,7 +17,7 @@ CREATE TABLE IF NOT EXISTS ventas (
     nombre_cliente    VARCHAR(150) NOT NULL,
     telefono_cliente  VARCHAR(9)  NOT NULL,
     direccion_cliente VARCHAR(255) NOT NULL,
-    plan_actual       VARCHAR(50),
+    plan_actual       VARCHAR(50) NOT NULL,
     plan_nuevo        VARCHAR(50)  NOT NULL,
     codigo_llamada    VARCHAR(50)  NOT NULL UNIQUE,
     producto          VARCHAR(30)  NOT NULL,
