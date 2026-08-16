@@ -15,3 +15,6 @@ spring:
   sql:
     init:
       mode: always
+jwt:
+  secret: d4rYMBEEHqv5I9gRFeWTj5xDYn/ATNwMzpSq1Kd801s=
+  expiration-ms: 3600000

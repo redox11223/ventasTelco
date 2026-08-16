@@ -19,7 +19,7 @@ public class UsuarioPrincipal implements UserDetails {
     return usuario.getId();
   }
 
-  public Rol getROl() {
+  public Rol getRol() {
     return usuario.getRol();
   }
 
