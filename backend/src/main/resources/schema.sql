@@ -48,4 +48,7 @@ CREATE TABLE IF NOT EXISTS venta_auditoria (
 CREATE INDEX IF NOT EXISTS idx_ventas_agente_estado   ON ventas (agente_id, estado);
 CREATE INDEX IF NOT EXISTS idx_ventas_fecha_registro  ON ventas (fecha_registro);
 CREATE INDEX IF NOT EXISTS idx_venta_auditoria_venta  ON venta_auditoria (venta_id);
+CREATE INDEX IF NOT EXISTS idx_venta_auditoria_fecha  ON venta_auditoria (fecha);
+CREATE INDEX IF NOT EXISTS idx_venta_auditoria_usuario ON venta_auditoria (usuario_id);
+CREATE INDEX IF NOT EXISTS idx_venta_auditoria_estado ON venta_auditoria (estado_nuevo);
 CREATE INDEX IF NOT EXISTS idx_usuarios_supervisor     ON usuarios (supervisor_id);
