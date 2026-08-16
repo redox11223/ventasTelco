@@ -1,4 +1,4 @@
--- Usuarios seed. Los hashes BCrypt corresponden a las credenciales del enunciado.
+-- Usuarios seed
 INSERT INTO usuarios (username, password_hash, rol, supervisor_id, activo)
 VALUES
     ('admin', '$2a$10$czmBKJa7YDKYO15/RvD.K.mBQ/TxzsRK47XQA5NsVem0K6Bqn7prm', 'ADMIN', NULL, TRUE),
@@ -17,7 +17,7 @@ FROM usuarios supervisor
 WHERE supervisor.username = 'supervisor1'
 ON CONFLICT (username) DO NOTHING;
 
--- Ventas variadas para listados, validación de backoffice y reportes del supervisor.
+-- Ventas
 INSERT INTO ventas (
     agente_id,
     dni_cliente,
@@ -76,7 +76,7 @@ CROSS JOIN (
 WHERE agente.username = 'agente1'
 ON CONFLICT (codigo_llamada) DO NOTHING;
 
--- Decisiones de backoffice correspondientes a las ventas seed ya procesadas.
+-- Decisiones de backoffice
 INSERT INTO venta_auditoria (
     venta_id,
     estado_anterior,
