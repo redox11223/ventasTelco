@@ -2,9 +2,9 @@ spring:
   application:
     name: backend
   datasource:
-    url: jdbc:postgresql://localhost:5432/telco
-    username: postgres
-    password: password
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/telco}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:password}
   jpa:
     hibernate:
       ddl-auto: validate
@@ -16,5 +16,12 @@ spring:
     init:
       mode: always
 jwt:
-  secret: d4rYMBEEHqv5I9gRFeWTj5xDYn/ATNwMzpSq1Kd801s=
-  expiration-ms: 3600000
+  secret: ${JWT_SECRET:d4rYMBEEHqv5I9gRFeWTj5xDYn/ATNwMzpSq1Kd801s=}
+  expiration-ms: ${JWT_EXPIRATION_MS:3600000}
+
+server:
+  port: ${SERVER_PORT:8080}
+
+app:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
