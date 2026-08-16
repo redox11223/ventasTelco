@@ -4,6 +4,9 @@ import { ProtectedRoute } from '../auth/ProtectedRoute'
 import { useAuth } from '../auth/AuthContext'
 import { roleHome } from '../auth/roleHome'
 import { AdminPage } from '../features/admin/AdminPage'
+import { MisVentasPage } from '../features/ventas/pages/MisVentasPage'
+import { NuevaVentaPage } from '../features/ventas/pages/NuevaVentaPage'
+import { PendientesPage } from '../features/ventas/pages/PendientesPage'
 import { AppLayout } from '../layouts/AppLayout'
 import { AccessDeniedPage } from '../shared/pages/AccessDeniedPage'
 import { NotFoundPage } from '../shared/pages/NotFoundPage'
@@ -22,9 +25,9 @@ export function AppRouter() {
       <Route path="/" element={<HomeRedirect />} />
       <Route path="/acceso-denegado" element={<AccessDeniedPage />} />
       <Route path="/admin" element={<ProtectedRoute roles={['ADMIN']}><AdminPage /></ProtectedRoute>} />
-      <Route path="/agente/mis-ventas" element={<ProtectedRoute roles={['AGENTE']}><Placeholder title="Mis ventas" /></ProtectedRoute>} />
-      <Route path="/agente/nueva-venta" element={<ProtectedRoute roles={['AGENTE']}><Placeholder title="Nueva venta" /></ProtectedRoute>} />
-      <Route path="/backoffice/pendientes" element={<ProtectedRoute roles={['BACKOFFICE']}><Placeholder title="Ventas pendientes" /></ProtectedRoute>} />
+      <Route path="/agente/mis-ventas" element={<ProtectedRoute roles={['AGENTE']}><MisVentasPage /></ProtectedRoute>} />
+      <Route path="/agente/nueva-venta" element={<ProtectedRoute roles={['AGENTE']}><NuevaVentaPage /></ProtectedRoute>} />
+      <Route path="/backoffice/pendientes" element={<ProtectedRoute roles={['BACKOFFICE']}><PendientesPage /></ProtectedRoute>} />
       <Route path="/supervisor/equipo" element={<ProtectedRoute roles={['SUPERVISOR']}><Placeholder title="Ventas del equipo" /></ProtectedRoute>} />
       <Route path="/supervisor/resumen" element={<ProtectedRoute roles={['SUPERVISOR']}><Placeholder title="Resumen" /></ProtectedRoute>} />
     </Route>
