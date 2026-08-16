@@ -67,7 +67,7 @@ El código de llamada es responsabilidad del backend y sigue `CALL-XXXXXXXXXXXX`
 
 El login entrega un JWT con el rol. Spring Security protege los endpoints y los servicios vuelven a limitar el acceso a los datos: un agente ve sus ventas, backoffice procesa pendientes y un supervisor ve únicamente a sus agentes.
 
-Cada aprobación o rechazo crea una auditoría dentro de la misma transacción que actualiza la venta. Guarda la transición, el operador, la fecha y el motivo. La consulta global es de solo lectura y exclusiva para `ADMIN`, porque contiene trazabilidad de todos los equipos.
+Se agrego la entidad de venta auditoria para poder mostrar el perfil de admin en uso. Cada aprobación o rechazo crea una auditoría dentro de la misma transacción que actualiza la venta. Guarda la transición, el operador, la fecha y el motivo. La consulta global es de solo lectura y exclusiva para `ADMIN`, porque contiene trazabilidad de todos los equipos.
 
 ## Base de datos y seeds
 

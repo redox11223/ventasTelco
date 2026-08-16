@@ -1,0 +1,1026 @@
+openapi: 3.1.0
+info:
+  title: Telco Ventas API
+  description: "API REST para registrar, validar, supervisar y auditar ventas de servicios\
+    \ Telco Fija Hogar."
+  license:
+    name: Uso para evaluación técnica
+    identifier: LicenseRef-Evaluation-Only
+  version: 1.0.0
+servers:
+- url: /
+  description: Servidor actual
+tags:
+- name: Reportes
+  description: Indicadores de ventas del equipo
+- name: Auditoría
+  description: Trazabilidad de decisiones sobre ventas
+- name: Autenticación
+  description: Inicio de sesión y emisión de tokens JWT
+- name: Usuarios
+  description: Consultas de usuarios y equipos
+- name: Ventas
+  description: "Registro, consulta y procesamiento de ventas"
+paths:
+  /api/v1/ventas:
+    post:
+      tags:
+      - Ventas
+      summary: Registrar una venta
+      description: Disponible para AGENTE. La venta se registra inicialmente como
+        PENDIENTE.
+      operationId: crearVenta
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CrearVentaRequest"
+        required: true
+      responses:
+        "201":
+          description: Venta registrada
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/VentaResponse"
+        "400":
+          description: Parámetros o cuerpo de solicitud inválidos
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: JWT ausente o inválido
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Rol no autorizado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - bearerAuth: []
+  /api/v1/ventas/{id}/rechazar:
+    post:
+      tags:
+      - Ventas
+      summary: Rechazar una venta
+      description: Disponible para BACKOFFICE. Requiere un motivo y registra la decisión
+        en la auditoría.
+      operationId: rechazar
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RechazarVentaRequest"
+        required: true
+      responses:
+        "200":
+          description: Venta rechazada
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/VentaResponse"
+        "404":
+          description: Venta no encontrada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: La venta ya fue procesada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "400":
+          description: Parámetros o cuerpo de solicitud inválidos
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: JWT ausente o inválido
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Rol no autorizado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - bearerAuth: []
+  /api/v1/ventas/{id}/aprobar:
+    post:
+      tags:
+      - Ventas
+      summary: Aprobar una venta
+      description: Disponible para BACKOFFICE. Registra la decisión en la auditoría.
+      operationId: aprobar
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: Venta aprobada
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/VentaResponse"
+        "404":
+          description: Venta no encontrada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: La venta ya fue procesada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "400":
+          description: Parámetros o cuerpo de solicitud inválidos
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: JWT ausente o inválido
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Rol no autorizado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security:
+      - bearerAuth: []
+  /api/v1/auth/login:
+    post:
+      tags:
+      - Autenticación
+      summary: Iniciar sesión
+      description: Valida las credenciales y devuelve un JWT junto con los datos básicos
+        del usuario.
+      operationId: login
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+        required: true
+      responses:
+        "200":
+          description: Autenticación correcta
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/LoginResponse"
+        "400":
+          description: Solicitud inválida
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Credenciales incorrectas
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security: []
+  /api/v1/ventas/pendientes:
+    get:
+      tags:
+      - Ventas
+      summary: Listar ventas pendientes
+      description: Disponible para BACKOFFICE.
+      operationId: listarPendientes
+      parameters:
+      - name: page
+        in: query
+        description: Zero-based page index (0..N)
+        required: false
+        schema:
+          type: integer
+          default: 0
+          minimum: 0
+      - name: size
+        in: query
+        description: The size of the page to be returned
+        required: false
+        schema:
+          type: integer
+          default: 20
+          minimum: 1
+      - name: sort
+        in: query
+        description: "Sorting criteria in the format: property,(asc|desc). Default\
+          \ sort order is ascending. Multiple sort criteria are supported."
+        required: false
+        schema:
+          type: array
+          default:
+          - "fechaRegistro,ASC"
+          items:
+            type: string
+      responses:
+        "400":
+          description: Parámetros o cuerpo de solicitud inválidos
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: JWT ausente o inválido
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Rol no autorizado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "200":
+          description: Página de ventas pendientes
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PageVentaResponse"
+      security:
+      - bearerAuth: []
+  /api/v1/ventas/mis-ventas:
+    get:
+      tags:
+      - Ventas
+      summary: Listar mis ventas
+      description: Disponible para AGENTE. Admite filtros por estado y rango de fechas.
+      operationId: listarMisVentas
+      parameters:
+      - name: estado
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - PENDIENTE
+          - APROBADA
+          - RECHAZADA
+      - name: desde
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: hasta
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: page
+        in: query
+        description: Zero-based page index (0..N)
+        required: false
+        schema:
+          type: integer
+          default: 0
+          minimum: 0
+      - name: size
+        in: query
+        description: The size of the page to be returned
+        required: false
+        schema:
+          type: integer
+          default: 20
+          minimum: 1
+      - name: sort
+        in: query
+        description: "Sorting criteria in the format: property,(asc|desc). Default\
+          \ sort order is ascending. Multiple sort criteria are supported."
+        required: false
+        schema:
+          type: array
+          default:
+          - "fechaRegistro,DESC"
+          items:
+            type: string
+      responses:
+        "400":
+          description: Parámetros o cuerpo de solicitud inválidos
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: JWT ausente o inválido
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Rol no autorizado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "200":
+          description: Página de ventas del agente
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PageVentaResponse"
+      security:
+      - bearerAuth: []
+  /api/v1/ventas/equipo:
+    get:
+      tags:
+      - Ventas
+      summary: Listar ventas del equipo
+      description: Disponible para SUPERVISOR. Solo incluye agentes asignados al supervisor
+        autenticado.
+      operationId: listarEquipo
+      parameters:
+      - name: estado
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - PENDIENTE
+          - APROBADA
+          - RECHAZADA
+      - name: agenteId
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int64
+      - name: desde
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: hasta
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: page
+        in: query
+        description: Zero-based page index (0..N)
+        required: false
+        schema:
+          type: integer
+          default: 0
+          minimum: 0
+      - name: size
+        in: query
+        description: The size of the page to be returned
+        required: false
+        schema:
+          type: integer
+          default: 20
+          minimum: 1
+      - name: sort
+        in: query
+        description: "Sorting criteria in the format: property,(asc|desc). Default\
+          \ sort order is ascending. Multiple sort criteria are supported."
+        required: false
+        schema:
+          type: array
+          default:
+          - "fechaRegistro,DESC"
+          items:
+            type: string
+      responses:
+        "400":
+          description: Parámetros o cuerpo de solicitud inválidos
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: JWT ausente o inválido
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Rol no autorizado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "200":
+          description: Página de ventas del equipo
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PageVentaResponse"
+      security:
+      - bearerAuth: []
+  /api/v1/usuarios/equipo:
+    get:
+      tags:
+      - Usuarios
+      summary: Listar agentes del equipo
+      description: Disponible para SUPERVISOR. Devuelve los agentes activos asignados
+        al usuario autenticado.
+      operationId: listarEquipo_1
+      responses:
+        "401":
+          description: JWT ausente o inválido
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Rol no autorizado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "200":
+          description: Agentes activos del equipo
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AgenteEquipoResponse"
+      security:
+      - bearerAuth: []
+  /api/v1/reportes/resumen:
+    get:
+      tags:
+      - Reportes
+      summary: Obtener resumen de ventas
+      description: Disponible para SUPERVISOR. Consolida estados y montos del equipo
+        dentro de un rango de fechas.
+      operationId: obtenerResumen
+      parameters:
+      - name: desde
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+      - name: hasta
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+      responses:
+        "400":
+          description: Rango de fechas inválido
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: JWT ausente o inválido
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Rol no autorizado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "200":
+          description: Resumen de ventas del equipo
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ResumenVentasResponse"
+      security:
+      - bearerAuth: []
+  /api/v1/auditorias/ventas:
+    get:
+      tags:
+      - Auditoría
+      summary: Listar auditorías
+      description: "Disponible para ADMIN. Admite filtros por fecha, resultado, operador\
+        \ y código de llamada."
+      operationId: listar
+      parameters:
+      - name: desde
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: hasta
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: resultado
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - PENDIENTE
+          - APROBADA
+          - RECHAZADA
+      - name: operador
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: codigoLlamada
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: page
+        in: query
+        description: Zero-based page index (0..N)
+        required: false
+        schema:
+          type: integer
+          default: 0
+          minimum: 0
+      - name: size
+        in: query
+        description: The size of the page to be returned
+        required: false
+        schema:
+          type: integer
+          default: 20
+          minimum: 1
+      - name: sort
+        in: query
+        description: "Sorting criteria in the format: property,(asc|desc). Default\
+          \ sort order is ascending. Multiple sort criteria are supported."
+        required: false
+        schema:
+          type: array
+          default:
+          - "fecha,DESC"
+          items:
+            type: string
+      responses:
+        "400":
+          description: Filtros inválidos
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: JWT ausente o inválido
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Rol no autorizado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "200":
+          description: Página de eventos de auditoría
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PageAuditoriaVentaResponse"
+      security:
+      - bearerAuth: []
+  /api/v1/auditorias/ventas/resumen:
+    get:
+      tags:
+      - Auditoría
+      summary: Obtener resumen de auditoría
+      description: Disponible para ADMIN. Devuelve totales procesados y porcentaje
+        de aprobación.
+      operationId: obtenerResumen_1
+      parameters:
+      - name: desde
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: hasta
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: resultado
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - PENDIENTE
+          - APROBADA
+          - RECHAZADA
+      - name: operador
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: codigoLlamada
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        "400":
+          description: Filtros inválidos
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: JWT ausente o inválido
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Rol no autorizado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "200":
+          description: Resumen de decisiones auditadas
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ResumenAuditoriaResponse"
+      security:
+      - bearerAuth: []
+components:
+  schemas:
+    CrearVentaRequest:
+      type: object
+      properties:
+        dniCliente:
+          type: string
+          pattern: "^(\\d{8}|\\d{11})$"
+        nombreCliente:
+          type: string
+          maxLength: 150
+          minLength: 0
+        telefonoCliente:
+          type: string
+          pattern: "^\\d{9}$"
+        direccionCliente:
+          type: string
+          maxLength: 255
+          minLength: 0
+        planActual:
+          type: string
+          enum:
+          - SIN_PLAN
+          - INTERNET_50_MBPS
+          - INTERNET_100_MBPS
+          - INTERNET_150_MBPS
+          - INTERNET_200_MBPS
+          - INTERNET_300_MBPS
+          - INTERNET_400_MBPS
+          - INTERNET_500_MBPS
+          - INTERNET_600_MBPS
+        planNuevo:
+          type: string
+          enum:
+          - SIN_PLAN
+          - INTERNET_50_MBPS
+          - INTERNET_100_MBPS
+          - INTERNET_150_MBPS
+          - INTERNET_200_MBPS
+          - INTERNET_300_MBPS
+          - INTERNET_400_MBPS
+          - INTERNET_500_MBPS
+          - INTERNET_600_MBPS
+        monto:
+          type: number
+          minimum: 0.01
+        planNuevoValido:
+          type: boolean
+        cambioPlanValido:
+          type: boolean
+      required:
+      - direccionCliente
+      - dniCliente
+      - monto
+      - nombreCliente
+      - planActual
+      - planNuevo
+      - telefonoCliente
+    ErrorResponse:
+      type: object
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+        path:
+          type: string
+        error:
+          type: string
+        message:
+          type: string
+    VentaResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        agenteId:
+          type: integer
+          format: int64
+        agenteUsername:
+          type: string
+        dniCliente:
+          type: string
+        nombreCliente:
+          type: string
+        telefonoCliente:
+          type: string
+        direccionCliente:
+          type: string
+        planActual:
+          type: string
+        planNuevo:
+          type: string
+        codigoLlamada:
+          type: string
+        producto:
+          type: string
+        monto:
+          type: number
+        estado:
+          type: string
+          enum:
+          - PENDIENTE
+          - APROBADA
+          - RECHAZADA
+        motivoRechazo:
+          type: string
+        fechaRegistro:
+          type: string
+          format: date-time
+        fechaValidacion:
+          type: string
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    RechazarVentaRequest:
+      type: object
+      properties:
+        motivoRechazo:
+          type: string
+          maxLength: 255
+          minLength: 0
+      required:
+      - motivoRechazo
+    LoginRequest:
+      type: object
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+      required:
+      - password
+      - username
+    LoginResponse:
+      type: object
+      properties:
+        token:
+          type: string
+        usuarioId:
+          type: integer
+          format: int64
+        username:
+          type: string
+        rol:
+          type: string
+          enum:
+          - ADMIN
+          - AGENTE
+          - BACKOFFICE
+          - SUPERVISOR
+    PageVentaResponse:
+      type: object
+      properties:
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+          format: int32
+        pageable:
+          $ref: "#/components/schemas/PageableObject"
+        numberOfElements:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        content:
+          type: array
+          items:
+            $ref: "#/components/schemas/VentaResponse"
+        number:
+          type: integer
+          format: int32
+        sort:
+          $ref: "#/components/schemas/SortObject"
+        first:
+          type: boolean
+        last:
+          type: boolean
+        empty:
+          type: boolean
+    PageableObject:
+      type: object
+      properties:
+        unpaged:
+          type: boolean
+        paged:
+          type: boolean
+        pageSize:
+          type: integer
+          format: int32
+        pageNumber:
+          type: integer
+          format: int32
+        offset:
+          type: integer
+          format: int64
+        sort:
+          $ref: "#/components/schemas/SortObject"
+    SortObject:
+      type: object
+      properties:
+        sorted:
+          type: boolean
+        unsorted:
+          type: boolean
+        empty:
+          type: boolean
+    AgenteEquipoResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        username:
+          type: string
+    ResumenVentasResponse:
+      type: object
+      properties:
+        desde:
+          type: string
+          format: date
+        hasta:
+          type: string
+          format: date
+        conteosPorEstado:
+          type: object
+          additionalProperties:
+            type: integer
+            format: int64
+        montoTotalAprobadas:
+          type: number
+        ventasPorDia:
+          type: object
+          additionalProperties:
+            $ref: "#/components/schemas/VentasPorDiaResponse"
+    VentasPorDiaResponse:
+      type: object
+      properties:
+        count:
+          type: integer
+          format: int64
+        monto:
+          type: number
+    AuditoriaVentaResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        ventaId:
+          type: integer
+          format: int64
+        codigoLlamada:
+          type: string
+        nombreCliente:
+          type: string
+        agenteUsername:
+          type: string
+        estadoAnterior:
+          type: string
+          enum:
+          - PENDIENTE
+          - APROBADA
+          - RECHAZADA
+        estadoNuevo:
+          type: string
+          enum:
+          - PENDIENTE
+          - APROBADA
+          - RECHAZADA
+        motivo:
+          type: string
+        usuarioId:
+          type: integer
+          format: int64
+        usuarioUsername:
+          type: string
+        fecha:
+          type: string
+          format: date-time
+    PageAuditoriaVentaResponse:
+      type: object
+      properties:
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+          format: int32
+        pageable:
+          $ref: "#/components/schemas/PageableObject"
+        numberOfElements:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        content:
+          type: array
+          items:
+            $ref: "#/components/schemas/AuditoriaVentaResponse"
+        number:
+          type: integer
+          format: int32
+        sort:
+          $ref: "#/components/schemas/SortObject"
+        first:
+          type: boolean
+        last:
+          type: boolean
+        empty:
+          type: boolean
+    ResumenAuditoriaResponse:
+      type: object
+      properties:
+        totalProcesadas:
+          type: integer
+          format: int64
+        aprobadas:
+          type: integer
+          format: int64
+        rechazadas:
+          type: integer
+          format: int64
+        porcentajeAprobacion:
+          type: number
+  securitySchemes:
+    bearerAuth:
+      type: http
+      description: JWT obtenido mediante POST /api/v1/auth/login
+      scheme: bearer
+      bearerFormat: JWT
