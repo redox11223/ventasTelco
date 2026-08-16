@@ -1,9 +1,13 @@
-import { Box, CircularProgress } from '@mui/material'
+import { BrowserRouter } from 'react-router-dom'
+import { AppRouter } from './app/router'
+import { AuthProvider } from './auth/AuthProvider'
 
 export default function App() {
   return (
-    <Box sx={{ minHeight: '100vh', display: 'grid', placeItems: 'center' }}>
-      <CircularProgress aria-label="Cargando aplicación" />
-    </Box>
+    <BrowserRouter>
+      <AuthProvider>
+        <AppRouter />
+      </AuthProvider>
+    </BrowserRouter>
   )
 }
