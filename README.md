@@ -26,6 +26,8 @@ Servicios disponibles:
 | Swagger UI | `http://localhost:8080/swagger-ui/index.html` |
 | PostgreSQL | `localhost:5433`                              |
 
+> **Nota sobre fechas en Docker:** el contenedor del backend utiliza UTC, mientras que esta versión de evaluación guarda las fechas como `LocalDateTime` en columnas `TIMESTAMP` sin zona horaria. Por ello, al ejecutarla con Docker en Perú, algunas horas pueden mostrarse cinco horas adelantadas respecto de la hora local. La ejecución manual utiliza la zona horaria del sistema y no presenta esta diferencia. Para un entorno de produccion se deberían almacenar instantes UTC con `Instant` y `TIMESTAMPTZ`, y convertirlos a la zona horaria del usuario al mostrarlos.
+
 Para detener el sistema conservando la base de datos:
 
 ```bash
