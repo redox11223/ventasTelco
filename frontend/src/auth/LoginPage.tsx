@@ -1,6 +1,8 @@
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
+import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined'
+import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Alert, Avatar, Box, Button, Card, CardContent, CircularProgress, Stack, TextField, Typography } from '@mui/material'
+import { Alert, Avatar, Box, Button, Card, CardContent, CircularProgress, IconButton, InputAdornment, Stack, TextField, Typography } from '@mui/material'
 import axios from 'axios'
 import { useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
@@ -22,6 +24,7 @@ export function LoginPage() {
   const navigate = useNavigate()
   const location = useLocation()
   const [error, setError] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const { control, handleSubmit, formState: { errors, isSubmitting } } = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: { username: '', password: '' },
@@ -60,8 +63,21 @@ export function LoginPage() {
                 error={Boolean(errors.username)} helperText={errors.username?.message} />
             )} />
             <Controller name="password" control={control} render={({ field }) => (
-              <TextField {...field} type="password" label="Contraseña" autoComplete="current-password"
-                error={Boolean(errors.password)} helperText={errors.password?.message} />
+              <TextField {...field} type={showPassword ? 'text' : 'password'} label="Contraseña" autoComplete="current-password"
+                error={Boolean(errors.password)} helperText={errors.password?.message}
+                slotProps={{ input: { endAdornment: (
+                  <InputAdornment position="end">
+                    <IconButton
+                      aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                      aria-pressed={showPassword}
+                      edge="end"
+                      onClick={() => setShowPassword((visible) => !visible)}
+                      onMouseDown={(event) => event.preventDefault()}
+                    >
+                      {showPassword ? <VisibilityOffOutlinedIcon /> : <VisibilityOutlinedIcon />}
+                    </IconButton>
+                  </InputAdornment>
+                ) } }} />
             )} />
             <Button type="submit" variant="contained" size="large" disabled={isSubmitting}>
               {isSubmitting ? <CircularProgress size={24} color="inherit" /> : 'Iniciar sesión'}

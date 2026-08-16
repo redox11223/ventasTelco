@@ -76,18 +76,21 @@ export function NuevaVentaPage() {
       {mutation.data && <Alert severity="success" sx={{ mb: 3 }}>
         Venta registrada correctamente. Código generado: <strong>{mutation.data.codigoLlamada}</strong>
       </Alert>}
-      <Box component="form" onSubmit={handleSubmit((values) => mutation.mutate(values))}
-        sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)' }, gap: 2.5 }}>
-        <Controller name="dniCliente" control={control} render={({ field }) => <TextField {...field} label="DNI o RUC"
+      <Box component="form" noValidate onSubmit={handleSubmit((values) => mutation.mutate(values))}
+        sx={{
+          display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)' }, gap: 2.5,
+          '& .MuiFormLabel-asterisk': { color: 'error.main' }
+        }}>
+        <Controller name="dniCliente" control={control} render={({ field }) => <TextField {...field} required label="DNI o RUC"
           error={Boolean(errors.dniCliente)} helperText={errors.dniCliente?.message} />} />
-        <Controller name="nombreCliente" control={control} render={({ field }) => <TextField {...field} label="Nombre del cliente"
+        <Controller name="nombreCliente" control={control} render={({ field }) => <TextField {...field} required label="Nombre del cliente"
           error={Boolean(errors.nombreCliente)} helperText={errors.nombreCliente?.message} />} />
-        <Controller name="telefonoCliente" control={control} render={({ field }) => <TextField {...field} label="Teléfono"
+        <Controller name="telefonoCliente" control={control} render={({ field }) => <TextField {...field} required label="Teléfono"
           error={Boolean(errors.telefonoCliente)} helperText={errors.telefonoCliente?.message} />} />
-        <Controller name="monto" control={control} render={({ field }) => <TextField {...field} label="Monto" type="number"
+        <Controller name="monto" control={control} render={({ field }) => <TextField {...field} required label="Monto" type="number"
           error={Boolean(errors.monto)} helperText={errors.monto?.message}
           slotProps={{ htmlInput: { min: 0.01, step: 0.01 } }} />} />
-        <Controller name="direccionCliente" control={control} render={({ field }) => <TextField {...field} label="Dirección"
+        <Controller name="direccionCliente" control={control} render={({ field }) => <TextField {...field} required label="Dirección"
           error={Boolean(errors.direccionCliente)} helperText={errors.direccionCliente?.message}
           sx={{ gridColumn: { sm: '1 / -1' } }} />} />
         <Controller name="planActual" control={control} render={({ field }) => <TextField {...field} select label="Plan actual"
@@ -98,7 +101,7 @@ export function NuevaVentaPage() {
           }}>
           {planes.map((plan) => <MenuItem key={plan.value} value={plan.value}>{plan.label}</MenuItem>)}
         </TextField>} />
-        <Controller name="planNuevo" control={control} render={({ field }) => <TextField {...field} select label="Plan nuevo"
+        <Controller name="planNuevo" control={control} render={({ field }) => <TextField {...field} required select label="Plan nuevo"
           error={Boolean(errors.planNuevo)} helperText={errors.planNuevo?.message}>
           <MenuItem value="" disabled>Selecciona un plan</MenuItem>
           {planes.filter((plan) => plan.value !== 'SIN_PLAN').map((plan) => <MenuItem key={plan.value}
