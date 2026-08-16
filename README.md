@@ -26,6 +26,24 @@ Servicios disponibles:
 | Swagger UI | `http://localhost:8080/swagger-ui/index.html` |
 | PostgreSQL | `localhost:5433`                              |
 
+## Documentación de la API
+
+La especificación versionada está disponible en [docs/openapi.yaml](docs/openapi.yaml). Con el backend en ejecución también se puede consultar de forma interactiva en Swagger UI o descargar en JSON desde `http://localhost:8080/v3/api-docs`.
+
+Para regenerar el archivo YAML desde la implementación actual, ejecutar desde la raíz del repositorio:
+
+```bash
+curl --fail --show-error http://localhost:8080/v3/api-docs.yaml --output docs/openapi.yaml
+```
+
+Para validar la estructura y las recomendaciones del estándar OpenAPI:
+
+```bash
+npx --yes @redocly/cli lint docs/openapi.yaml
+```
+
+El archivo puede importarse directamente en Postman o Insomnia. Los endpoints protegidos muestran el esquema `bearerAuth`: primero se ejecuta el login y luego se ingresa el token recibido en la autorización de tipo Bearer.
+
 Para detener el sistema conservando la base de datos:
 
 ```bash
