@@ -1,5 +1,6 @@
 package com.miguelAngel.backend.venta.dto;
 
+import com.miguelAngel.backend.venta.PlanVenta;
 import jakarta.validation.constraints.*;
 
 import java.math.BigDecimal;
@@ -27,21 +28,11 @@ public record CrearVentaRequest(
         @Size(max = 255)
         String direccionCliente,
 
-        @NotBlank
-        @Size(max = 50)
-        String planActual,
+        @NotNull(message = "El plan actual es obligatorio")
+        PlanVenta planActual,
 
-        @NotBlank
-        @Size(max = 50)
-        String planNuevo,
-
-        @NotBlank
-        @Size(max = 50)
-        String codigoLlamada,
-
-        @NotBlank
-        @Size(max = 30)
-        String producto,
+        @NotNull(message = "El plan nuevo es obligatorio")
+        PlanVenta planNuevo,
 
         @NotNull
         @DecimalMin(
@@ -51,4 +42,13 @@ public record CrearVentaRequest(
         @Digits(integer = 8, fraction = 2)
         BigDecimal monto
 ) {
+  @AssertTrue(message = "El plan nuevo no puede ser SIN_PLAN")
+  public boolean isPlanNuevoValido() {
+    return planNuevo == null || planNuevo != PlanVenta.SIN_PLAN;
+  }
+
+  @AssertTrue(message = "El plan nuevo debe ser diferente al plan actual")
+  public boolean isCambioPlanValido() {
+    return planActual == null || planNuevo == null || planActual != planNuevo;
+  }
 }

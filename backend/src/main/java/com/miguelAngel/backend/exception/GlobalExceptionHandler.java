@@ -6,6 +6,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.BindException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -53,21 +54,6 @@ public class GlobalExceptionHandler {
     return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
   }
 
-  @ExceptionHandler(CodigoLlamadaDuplicadoException.class)
-  public ResponseEntity<ErrorResponse> handleCodigoLlamadaDuplicado(
-          CodigoLlamadaDuplicadoException exception,
-          HttpServletRequest request
-  ) {
-    ErrorResponse error = new ErrorResponse(
-            LocalDateTime.now(),
-            request.getRequestURI(),
-            "Conflict",
-            exception.getMessage()
-    );
-
-    return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
-  }
-
   @ExceptionHandler(VentaNoEncontradaException.class)
   public ResponseEntity<ErrorResponse> handleVentaNoEncontrada(
           VentaNoEncontradaException exception,
@@ -108,6 +94,21 @@ public class GlobalExceptionHandler {
             request.getRequestURI(),
             "Bad Request",
             "Uno o más parámetros tienen un formato inválido"
+    );
+
+    return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+  }
+
+  @ExceptionHandler(HttpMessageNotReadableException.class)
+  public ResponseEntity<ErrorResponse> handleInvalidBody(
+          HttpMessageNotReadableException exception,
+          HttpServletRequest request
+  ) {
+    ErrorResponse error = new ErrorResponse(
+            LocalDateTime.now(),
+            request.getRequestURI(),
+            "Bad Request",
+            "El cuerpo de la solicitud contiene un valor o formato inválido"
     );
 
     return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);

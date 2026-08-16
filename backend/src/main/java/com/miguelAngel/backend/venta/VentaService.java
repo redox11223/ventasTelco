@@ -1,6 +1,5 @@
 package com.miguelAngel.backend.venta;
 
-import com.miguelAngel.backend.exception.CodigoLlamadaDuplicadoException;
 import com.miguelAngel.backend.exception.EstadoVentaInvalidoException;
 import com.miguelAngel.backend.exception.VentaNoEncontradaException;
 import com.miguelAngel.backend.usuario.Usuario;
@@ -15,7 +14,6 @@ import com.miguelAngel.backend.venta.dto.VentaResponse;
 import com.miguelAngel.backend.venta.mapper.VentaMapper;
 import com.miguelAngel.backend.venta.specification.VentaSpecifications;
 import lombok.RequiredArgsConstructor;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -23,10 +21,15 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.Locale;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
 public class VentaService {
+
+  private static final String PRODUCTO_FIJA_HOGAR = "FIJA_HOGAR";
+  private static final String PREFIJO_CODIGO_LLAMADA = "CALL-";
 
   private final VentaRepo ventaRepo;
   private final VentaMapper ventaMapper;
@@ -35,9 +38,6 @@ public class VentaService {
 
   @Transactional
   public VentaResponse crear(Long agenteId, CrearVentaRequest request) {
-    if (ventaRepo.existsByCodigoLlamada(request.codigoLlamada())) {
-      throw new CodigoLlamadaDuplicadoException("El codigo de llamada ya esta registrado");
-    }
     Usuario agente = usuarioRepo.getReferenceById(agenteId);
 
     Venta venta = new Venta();
@@ -46,10 +46,10 @@ public class VentaService {
     venta.setNombreCliente(request.nombreCliente());
     venta.setTelefonoCliente(request.telefonoCliente());
     venta.setDireccionCliente(request.direccionCliente());
-    venta.setPlanActual(request.planActual());
-    venta.setPlanNuevo(request.planNuevo());
-    venta.setCodigoLlamada(request.codigoLlamada());
-    venta.setProducto(request.producto());
+    venta.setPlanActual(request.planActual().getEtiqueta());
+    venta.setPlanNuevo(request.planNuevo().getEtiqueta());
+    venta.setCodigoLlamada(generarCodigoLlamada());
+    venta.setProducto(PRODUCTO_FIJA_HOGAR);
     venta.setMonto(request.monto());
     venta.setEstado(EstadoVenta.PENDIENTE);
     venta.setFechaRegistro(LocalDateTime.now());
@@ -57,6 +57,15 @@ public class VentaService {
     venta.setMotivoRechazo(null);
 
     return ventaMapper.toResponse(ventaRepo.save(venta));
+  }
+
+  private String generarCodigoLlamada() {
+    String identificador = UUID.randomUUID()
+            .toString()
+            .replace("-", "")
+            .substring(0, 12)
+            .toUpperCase(Locale.ROOT);
+    return PREFIJO_CODIGO_LLAMADA + identificador;
   }
 
   @Transactional(readOnly = true)

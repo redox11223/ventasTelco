@@ -15,8 +15,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 public interface VentaRepo extends JpaRepository<Venta,Long>, JpaSpecificationExecutor<Venta> {
-  boolean existsByCodigoLlamada(String codigoLlamada);
-
   Page<Venta> findByEstado(EstadoVenta estado, Pageable pageable);
 
   @Lock(LockModeType.PESSIMISTIC_WRITE)
